@@ -4,7 +4,6 @@ from uuid import uuid4
 import streamlit as st
 
 from services.attempt_service import AttemptService
-from services.exercise_service import ExerciseService
 from services.printing_simulation_service import (
     MATERIALS,
     PrintingSettings,
@@ -17,7 +16,6 @@ class Printing3DView:
     def __init__(self):
         self.attempt_service = AttemptService()
         self.visualizer = Printing3DVisualizer()
-        self.exercise_service = ExerciseService()
 
     def render(self, exercise):
         st.subheader("3D-Druckoptimierung")
@@ -52,9 +50,7 @@ class Printing3DView:
             return
 
         try:
-            current_round = (
-                self.exercise_service.get_printing_current_round()
-            )
+            current_round = 1
 
             attempts = self.attempt_service.get_attempts(
                 group["id"],
@@ -66,7 +62,6 @@ class Printing3DView:
             st.error("Versuche konnten nicht geladen werden.")
             return
 
-        st.markdown(f"## Runde {current_round} / 2")
 
         remaining = max(
             0, self.attempt_service.MAX_ATTEMPTS - len(attempts)

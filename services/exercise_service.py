@@ -195,29 +195,3 @@ class ExerciseService:
         self.db.rpc(
             "start_second_color_round", {}
         ).execute()
-
-
-    def get_printing_current_round(self):
-        response = (
-            self.db.table("settings")
-            .select("value")
-            .eq("key", "printing_current_round")
-            .limit(1)
-            .execute()
-        )
-
-        if not response.data:
-            return 1
-
-        return int(response.data[0]["value"])
-
-    def start_second_printing_round(self):
-        from services.admin_auth import AdminAuth
-
-        if not AdminAuth().is_authenticated():
-            raise PermissionError("Zugriff verweigert.")
-
-        self.db.rpc(
-            "start_second_printing_round",
-            {}
-        ).execute()

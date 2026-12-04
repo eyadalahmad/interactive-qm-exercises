@@ -4,33 +4,84 @@ Eine webbasierte Anwendung für interaktive Gruppenübungen im Qualitätsmanagem
 
 ## Übungen
 
-- **Farbmischung:** Zwei Farben auswählen und die Übereinstimmung der Mischfarbe mit einer Zielfarbe bewerten.
+- **Farbmischung:** RGB-Werte über drei Schieberegler einstellen und die Übereinstimmung mit einer Zielfarbe bewerten. Die Mischfarbe und der Ähnlichkeitswert werden erst nach Bestätigung des Versuchs angezeigt.
 - **3D-Druckoptimierung:** Druckmaterial, Düsentemperatur, Druckgeschwindigkeit und Schichthöhe einstellen. Die Anwendung berechnet einen vereinfachten Qualitätswert, Warping, Layer Shifting und Schichtanzahl und visualisiert den Würfel in 3D.
 
-Jede Übung besteht aus zwei Runden mit jeweils 10 Minuten. Pro Gruppe sind **drei Versuche je Runde** möglich. Bei der Farbmischung werden in der zweiten Runde zusätzlich die RGB-Werte der Zielfarbe angezeigt.
+Die Farbmischung besteht aus zwei Runden: vor und nach der DOE-Analyse. Die 3D-Druckoptimierung besteht aus einer Runde.
+
+Jede Runde dauert **6 Minuten**. Pro Gruppe sind **drei Versuche je Runde** möglich. Nach Abschluss der zweiten Farbmischungsrunde können die optimalen RGB-Werte der Zielfarbe durch den Administrator angezeigt werden.
 
 ## Funktionen
 
 - Anmeldung der Studierendengruppen mit individuellem Gruppencode
 - Administrationsbereich zur Gruppen- und Übungsverwaltung
-- Steuerung beider Runden und Vorbereitung neuer Sitzungen
-- Vergleich der besten Gruppenergebnisse beider Runden mit Diagrammen, Differenzen in Prozentpunkten und Versuchsdetails
+- Steuerung der Übungsrunden und Vorbereitung neuer Sitzungen
+- Manuelle Aktivierung der RGB-Hilfestellung
+- Vergleich der besten Gruppenergebnisse beider Farbmischungsrunden mit Diagrammen und Differenzen in Prozentpunkten
+- Vergleich der besten Qualitätsergebnisse bei der 3D-Druckoptimierung
+- Automatische Aktualisierung der Ergebnisübersicht und Anzeige der Versuchsdetails
 - Speicherung der Ergebnisse in Supabase; frühere Sitzungen bleiben erhalten
 
 ## Technologien
 
-Python, Streamlit, Supabase, Plotly,  Pandas und NumPy.
+Python, Streamlit, Supabase, Plotly, Pandas und NumPy.
 
-## Lokaler Start
+## Lokale Installation und Start
+
+### Voraussetzungen
+
+- Python 3.12
+- Git
+- Supabase-Projekt mit gültigen Zugangsdaten
+
+### Repository herunterladen
 
 ```bash
-python -m venv .venv
+git clone https://github.com/eyadalahmad/interactive-qm-exercises.git
+cd interactive-qm-exercises
+```
+
+### Linux
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+### Windows (PowerShell)
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### Supabase-Konfiguration
+
+Im Projektverzeichnis muss die Datei `.streamlit/secrets.toml` mit den benötigten Zugangsdaten erstellt werden:
+
+```toml
+SUPABASE_URL = "YOUR_SUPABASE_URL"
+SUPABASE_KEY = "YOUR_SUPABASE_KEY"
+ADMIN_PASSWORD = "YOUR_ADMIN_PASSWORD"
+```
+
+Für den lokalen Betrieb wird ein entsprechend eingerichtetes Supabase-Projekt mit den erforderlichen Tabellen und Datenbankfunktionen benötigt.
+
+**Diese Datei darf nicht in Git veröffentlicht werden.**
+
+### Anwendung starten
+
+Unter Linux und Windows:
+
+```bash
 streamlit run app.py
 ```
 
-Für die Verbindung mit Supabase werden die benötigten Zugangsdaten lokal in `.streamlit/secrets.toml` hinterlegt. **Diese Datei darf nicht in Git veröffentlicht werden.**
+Nach dem Start ist die Anwendung standardmäßig im Browser erreichbar:
+
+http://localhost:8501
 
 ## Bereitstellung
 

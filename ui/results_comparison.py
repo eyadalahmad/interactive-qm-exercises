@@ -245,6 +245,7 @@ class ResultsComparison:
             width="stretch"
         )
 
+    def render_attempt_details(self, groups, selected):
         st.markdown("### Details der Versuche")
 
         group_names = [
@@ -270,6 +271,12 @@ class ResultsComparison:
         detail_rows = []
 
         for attempt in chosen["attempts"]:
+            if (
+                selected == "3D-Druckoptimierung"
+                and attempt["round_number"] != 1
+            ):
+                continue
+
             parameters = attempt["parameters"]
             results = attempt["results"]
 
@@ -277,8 +284,9 @@ class ResultsComparison:
                 detail_rows.append({
                     "Runde": attempt["round_number"],
                     "Versuch": attempt["attempt_number"],
-                    "Farbe 1": parameters["color_1"],
-                    "Farbe 2": parameters["color_2"],
+                    "Rot (%)": parameters.get("red", "–"),
+                    "Grün (%)": parameters.get("green", "–"),
+                    "Blau (%)": parameters.get("blue", "–"),
                     "Mischfarbe": results["mixed_color"],
                     "Zielfarbe": results["target_color"],
                     "Ähnlichkeit (%)": results["similarity_percent"],
@@ -286,7 +294,6 @@ class ResultsComparison:
 
             else:
                 detail_rows.append({
-                    "Runde": attempt["round_number"],
                     "Versuch": attempt["attempt_number"],
                     "Material": parameters["material"],
                     "Temperatur (°C)": parameters["temperature"],
@@ -302,6 +309,122 @@ class ResultsComparison:
             hide_index=True,
             width="stretch"
         )
+
+    def render_printing_comparison(self, groups):
+        st.markdown("### Gruppenvergleich")
+
+        if not groups:
+            st.info("Keine Gruppen vorhanden.")
+            return
+
+        rows = []
+
+        for group in groups:
+            attempts = [
+                attempt for attempt in group["attempts"]
+                if attempt["round_number"] == 1
+            ]
+
+            scores = [
+                float(attempt["results"]["quality_score"])
+                for attempt in attempts
+                if "quality_score" in attempt["results"]
+            ]
+
+            rows.append({
+                "Gruppe": group["group_name"],
+                "Versuche": f"{len(attempts)}/3",
+                "Bestes Ergebnis (%)": max(scores) if scores else None
+            })
+
+        df = pd.DataFrame(rows)
+
+        df["Bestes Ergebnis (%)"] = pd.to_numeric(
+            df["Bestes Ergebnis (%)"],
+            errors="coerce"
+        )
+
+        df = df.sort_values(
+            "Bestes Ergebnis (%)",
+            ascending=False,
+            na_position="last"
+        )
+
+        valid = df.dropna(subset=["Bestes Ergebnis (%)"])
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Beste Qualität",
+                f"{valid['Bestes Ergebnis (%)'].max():.2f} %"
+                if not valid.empty else "–"
+            )
+
+        with col2:
+            st.metric(
+                "Ø Bestleistung",
+                f"{valid['Bestes Ergebnis (%)'].mean():.2f} %"
+                if not valid.empty else "–"
+            )
+
+        with col3:
+            st.metric(
+                "Teilnehmende Gruppen",
+                f"{len(valid)} / {len(df)}"
+            )
+
+        st.markdown("### Bestes Ergebnis pro Gruppe")
+
+        if not valid.empty:
+            fig = px.bar(
+                valid,
+                x="Bestes Ergebnis (%)",
+                y="Gruppe",
+                orientation="h",
+                text_auto=".1f"
+            )
+
+            fig.update_traces(
+                marker_color="#7DBEF0",
+                textposition="outside",
+                cliponaxis=False
+            )
+
+            fig.update_layout(
+                height=300,
+                xaxis_range=[0, 110],
+                xaxis_title="Qualität (%)",
+                yaxis_title="Gruppe",
+                yaxis_autorange="reversed",
+                margin=dict(l=10, r=45, t=35, b=10)
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+        else:
+            st.info("Noch keine Ergebnisse vorhanden.")
+
+        st.markdown("### Ergebnisübersicht")
+
+        display_df = df.copy()
+
+        display_df["Bestes Ergebnis (%)"] = (
+            display_df["Bestes Ergebnis (%)"].apply(
+                lambda value: f"{value:.2f} %"
+                if pd.notna(value) else "–"
+            )
+        )
+
+        st.dataframe(
+            display_df,
+            hide_index=True,
+            width="stretch"
+        )
+
     @st.fragment(run_every=3)
     def render(self):
         st.subheader("Ergebnisse der Gruppen")
@@ -331,4 +454,10 @@ class ResultsComparison:
             st.error("Ergebnisse konnten nicht geladen werden.")
             return
 
-        self.render_round_comparison(groups, selected)
+        if selected == "Farbmischung":
+            self.render_round_comparison(groups, selected)
+        else:
+            self.render_printing_comparison(groups)
+
+        if groups:
+            self.render_attempt_details(groups, selected)

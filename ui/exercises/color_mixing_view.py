@@ -18,16 +18,13 @@ class ColorMixingView:
     def rgb_to_hex(rgb):
         return "#{:02X}{:02X}{:02X}".format(*rgb)
 
-    def mix_colors(self, color1: str, color2: str):
-        rgb1 = self.hex_to_rgb(color1)
-        rgb2 = self.hex_to_rgb(color2)
-
-        mixed_rgb = tuple(
-            round((a + b) / 2)
-            for a, b in zip(rgb1, rgb2)
+    def mix_colors(self, red: float, green: float, blue: float):
+        rgb = tuple(
+            round(value * 255 / 100)
+            for value in (red, green, blue)
         )
 
-        return self.rgb_to_hex(mixed_rgb)
+        return self.rgb_to_hex(rgb)
 
     def calculate_similarity(self, target_color, mixed_color):
         target_rgb = self.hex_to_rgb(target_color)
@@ -43,16 +40,16 @@ class ColorMixingView:
             (1 - distance / (3 * 255 ** 2) ** 0.5) * 100
         )
 
-    def show_color_preview(self, color: str):
+    def show_color_preview(self, color: str, height=45, width="40px"):
         safe_color = self.rgb_to_hex(self.hex_to_rgb(color))
 
         st.markdown(
             f"""
             <div style="
                 background-color: {safe_color};
-                height: 45px;
-                width: 40px;
-                border-radius: 6px;
+                height: {height}px;
+                width: {width};
+                border-radius: 10px;
                 border: 1px solid #808080;
             "></div>
             """,
@@ -89,82 +86,95 @@ class ColorMixingView:
         parameters = attempt["parameters"]
         results = attempt["results"]
 
-        with st.expander(f"Versuch {number}", expanded=False):
+        is_latest = (
+            number == st.session_state.get("last_color_attempt")
+        )
 
-            col1, col2 = st.columns(2)
-
-            with col1:
-                st.write("**Farbe 1**")
-
-                self.show_color_preview(parameters["color_1"])
-
-            with col2:
-                st.write("**Farbe 2**")
-
-                st.color_picker(
-                    "Gespeicherte Farbe 2",
-                    value=parameters["color_2"],
-                    disabled=True,
-                    key=f"saved_color_2_{attempt['id']}"
-                )
-
-            st.write("**Mischfarbe**")
-
-            st.color_picker(
-                "Gespeicherte Mischfarbe",
-                value=results["mixed_color"],
-                disabled=True,
-                key=f"saved_mixed_{attempt['id']}"
-            )
-
-            self.show_color_info(results["mixed_color"])
-
-            st.divider()
-
-            st.markdown("### Vergleich mit der Zielfarbe")
-
+        with st.expander(
+            f"Versuch {number}",
+            expanded=is_latest
+        ):
             col_target, col_mixed = st.columns(2)
 
             with col_target:
-                st.write("**Zielfarbe**")
+                st.markdown("### Zielfarbe")
 
-                st.color_picker(
-                    "Gespeicherte Zielfarbe",
-                    value=results["target_color"],
-                    disabled=True,
-                    key=f"target_{attempt['id']}"
+                self.show_color_preview(
+                    results["target_color"],
+                    height=150,
+                    width="100%"
                 )
 
                 if rgb_help:
-                    self.show_color_info(results["target_color"])
+                    self.show_color_info(
+                        results["target_color"]
+                    )
 
             with col_mixed:
-                st.write("**Mischfarbe**")
+                st.markdown("### Deine Farbe")
 
-                st.color_picker(
-                    "Mischfarbe im Vergleich",
-                    value=results["mixed_color"],
-                    disabled=True,
-                    key=f"compare_{attempt['id']}"
-                )
-
-                st.code(
+                self.show_color_preview(
                     results["mixed_color"],
-                    language=None
+                    height=150,
+                    width="100%"
                 )
+
+            st.divider()
+
+            st.markdown("### Gewählte RGB-Werte")
+
+            if all(
+                key in parameters
+                for key in ("red", "green", "blue")
+            ):
+                red = parameters["red"]
+                green = parameters["green"]
+                blue = parameters["blue"]
+
+            else:
+                rgb = self.hex_to_rgb(
+                    results["mixed_color"]
+                )
+
+                red, green, blue = (
+                    value / 255 * 100 for value in rgb
+                )
+
+                st.caption(
+                    "RGB-Werte aus der gespeicherten Mischfarbe."
+                )
+
+            col1, col2, col3 = st.columns(3)
+
+            with col1:
+                st.metric("🔴 Rot", f"{red:.1f}%")
+
+            with col2:
+                st.metric("🟢 Grün", f"{green:.1f}%")
+
+            with col3:
+                st.metric("🔵 Blau", f"{blue:.1f}%")
+
+            st.divider()
 
             similarity = float(
                 results["similarity_percent"]
             )
 
-            st.write(
-                "**Übereinstimmung mit der Zielfarbe**"
+            st.metric(
+                "Übereinstimmung mit der Zielfarbe",
+                f"{similarity:.1f}%"
             )
 
             st.progress(
-                min(100.0, max(0.0, similarity / 100.0)),
-                text=f"{similarity:.1f}%"
+                min(1.0, max(0.0, similarity / 100.0))
             )
+
+    @staticmethod
+    def reset_rgb_values(red_key, green_key, blue_key):
+        st.session_state[red_key] = 50.0
+        st.session_state[green_key] = 50.0
+        st.session_state[blue_key] = 50.0
 
     def render(self, exercise):
         st.subheader("Farbmischung")
@@ -229,13 +239,6 @@ class ColorMixingView:
             return
 
         st.markdown(f"## Runde {current_round} / 2")
-        st.markdown("### Zielfarbe")
-
-        self.show_color_preview(target_color)
-
-        if rgb_help:
-            self.show_color_info(target_color)
-        st.divider()
 
         st.write(
             f"**Versuche: {used_attempts} / "
@@ -273,44 +276,96 @@ class ColorMixingView:
             else:
                 st.markdown(f"### Versuch {used_attempts + 1}")
 
-                col1, col2 = st.columns(2)
+                col_target, col_mixed = st.columns(2)
 
-                with col1:
-                    st.markdown("### Farbe 1")
-                    color1 = st.color_picker(
-                        "Erste Farbe auswählen",
-                        value="#FF0000",
-                        key=f"mix_color_1_{state['submission_id']}"
+                with col_target:
+                    st.markdown("### Zielfarbe")
+                    self.show_color_preview(
+                        target_color,
+                        height=150,
+                        width="100%"
                     )
-                    self.show_color_info(color1)
 
-                with col2:
-                    st.markdown("### Farbe 2")
-                    color2 = st.color_picker(
-                        "Zweite Farbe auswählen",
-                        value="#0000FF",
-                        key=f"mix_color_2_{state['submission_id']}"
+                    if rgb_help:
+                        self.show_color_info(target_color)
+
+                with col_mixed:
+                    st.markdown("### Startfarbe")
+                    self.show_color_preview(
+                        "#808080",
+                        height=150,
+                        width="100%"
                     )
-                    self.show_color_info(color2)
 
-                st.info(
-                    "Die Mischfarbe wird erst nach "
-                    "Bestätigung des Versuchs angezeigt."
-                )
+                st.divider()
 
-                if st.button(
-                    "Farbauswahl bestätigen",
-                    key="confirm_color_attempt",
-                    type="primary"
-                ) and not state["awaiting_next"]:
-                    mixed_color = self.mix_colors(color1, color2)
+                submission_id = state["submission_id"]
+
+                red_key = f"color_red_{submission_id}"
+                green_key = f"color_green_{submission_id}"
+                blue_key = f"color_blue_{submission_id}"
+
+                with st.form(
+                    key=f"color_form_{submission_id}",
+                    border=False
+                ):
+                    red = st.slider(
+                        "🔴 Rot (R) in %",
+                        min_value=0.0,
+                        max_value=100.0,
+                        value=50.0,
+                        step=0.1,
+                        format="%.1f",
+                        key=red_key
+                    )
+
+                    green = st.slider(
+                        "🟢 Grün (G) in %",
+                        min_value=0.0,
+                        max_value=100.0,
+                        value=50.0,
+                        step=0.1,
+                        format="%.1f",
+                        key=green_key
+                    )
+
+                    blue = st.slider(
+                        "🔵 Blau (B) in %",
+                        min_value=0.0,
+                        max_value=100.0,
+                        value=50.0,
+                        step=0.1,
+                        format="%.1f",
+                        key=blue_key
+                    )
+
+                    col_confirm, col_reset = st.columns(2)
+
+                    with col_confirm:
+                        submitted = st.form_submit_button(
+                            "Farbauswahl bestätigen",
+                            type="primary"
+                        )
+
+                    with col_reset:
+                        st.form_submit_button(
+                            "Zurücksetzen",
+                            on_click=self.reset_rgb_values,
+                            args=(red_key, green_key, blue_key)
+                        )
+
+                if submitted and not state["awaiting_next"]:
+                    mixed_color = self.mix_colors(
+                        red, green, blue
+                    )
                     similarity = self.calculate_similarity(
                         target_color, mixed_color
                     )
 
                     parameters = {
-                        "color_1": color1,
-                        "color_2": color2
+                        "red": red,
+                        "green": green,
+                        "blue": blue
                     }
                     results = {
                         "target_color": target_color,

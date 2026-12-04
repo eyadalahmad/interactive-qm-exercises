@@ -231,35 +231,3 @@ class ExerciseManagement:
                             "ausgeführt werden."
                         )
                         st.exception(error)
-
-                elif exercise["name"] == "3D-Druckoptimierung":
-                    st.divider()
-                    st.write("**Rundensteuerung**")
-
-                    try:
-                        current_round = (
-                            self.service.get_printing_current_round()
-                        )
-
-                        st.write(f"Aktuelle Runde: {current_round} / 2")
-
-                        if (
-                            current_round == 1
-                            and exercise["status"] == "finished"
-                        ):
-                            if st.button(
-                                "Zweite Runde starten",
-                                key="start_second_printing_round",
-                                type="primary"
-                            ):
-                                self.service.start_second_printing_round()
-                                st.rerun()
-
-                        elif current_round == 2:
-                            st.info("Die zweite Runde wurde gestartet.")
-
-                    except Exception:
-                        st.error(
-                            "Die Rundensteuerung konnte nicht "
-                            "ausgeführt werden."
-                        )
