@@ -5,11 +5,11 @@ Eine webbasierte Anwendung für interaktive Gruppenübungen im Qualitätsmanagem
 ## Übungen
 
 - **Farbmischung:** RGB-Werte über drei Schieberegler einstellen und die Übereinstimmung mit einer Zielfarbe bewerten. Die Mischfarbe und der Ähnlichkeitswert werden erst nach Bestätigung des Versuchs angezeigt.
-- **3D-Druckoptimierung:** Druckmaterial, Düsentemperatur, Druckgeschwindigkeit und Schichthöhe einstellen. Die Anwendung berechnet einen vereinfachten Qualitätswert, Warping, Layer Shifting und Schichtanzahl und visualisiert den Würfel in 3D.
+- **3D-Druckoptimierung:** Düsentemperatur, Druckgeschwindigkeit und Schichthöhe bei fest vorgegebenem Druckmaterial PLA einstellen. Die Anwendung berechnet einen vereinfachten Qualitätswert, Warping, Layer Shifting und Schichtanzahl und visualisiert den Würfel in 3D.
 
 Die Farbmischung besteht aus zwei Runden: vor und nach der DOE-Analyse. Die 3D-Druckoptimierung besteht aus einer Runde.
 
-Jede Runde dauert **6 Minuten**. Pro Gruppe sind **drei Versuche je Runde** möglich. Nach Abschluss der zweiten Farbmischungsrunde können die optimalen RGB-Werte der Zielfarbe durch den Administrator angezeigt werden.
+Jede Runde dauert **6 Minuten**. Pro Gruppe sind **acht Versuche je Runde** möglich. Nach Abschluss der zweiten Farbmischungsrunde können die optimalen RGB-Werte der Zielfarbe durch den Administrator angezeigt werden.
 
 ## Funktionen
 

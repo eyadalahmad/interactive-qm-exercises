@@ -392,7 +392,7 @@ class ColorMixingView:
 
         elif remaining_attempts == 0:
             st.success(
-                "Alle drei Versuche wurden abgeschlossen."
+                "Alle Versuche wurden abgeschlossen."
             )
 
         last_attempt = st.session_state.get(
@@ -405,7 +405,7 @@ class ColorMixingView:
                 for attempt in attempts
             ):
                 st.success(
-                    f"Versuch {last_attempt} von 3 "
+                    f"Versuch {last_attempt} von {attempt_service.MAX_ATTEMPTS} "
                     "wurde erfolgreich gespeichert."
                 )
 

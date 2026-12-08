@@ -4,7 +4,7 @@ from services.session_service import SessionService
 
 
 class AttemptService:
-    MAX_ATTEMPTS = 3
+    MAX_ATTEMPTS = 8
 
     def __init__(self):
         self.db = SupabaseClient().client

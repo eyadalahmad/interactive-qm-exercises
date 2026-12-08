@@ -103,11 +103,8 @@ class Printing3DView:
                 st.rerun()
             return
 
-        material = st.selectbox(
-            "Druckmaterial",
-            options=list(MATERIALS.keys()),
-            key="printing_material",
-        )
+        material = "PLA"
+        st.markdown("**Druckmaterial:** PLA")
 
         ranges = MATERIALS[material]
 

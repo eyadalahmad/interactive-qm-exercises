@@ -4,6 +4,7 @@ import plotly.express as px
 
 from services.exercise_service import ExerciseService
 from services.results_service import ResultsService
+from services.attempt_service import AttemptService
 
 
 class ResultsComparison:
@@ -333,7 +334,7 @@ class ResultsComparison:
 
             rows.append({
                 "Gruppe": group["group_name"],
-                "Versuche": f"{len(attempts)}/3",
+                "Versuche": f"{len(attempts)}/{AttemptService.MAX_ATTEMPTS}",
                 "Bestes Ergebnis (%)": max(scores) if scores else None
             })
 
