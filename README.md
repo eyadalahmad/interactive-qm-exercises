@@ -9,7 +9,7 @@ Eine webbasierte Anwendung für interaktive Gruppenübungen im Qualitätsmanagem
 
 Die Farbmischung besteht aus zwei Runden: vor und nach der DOE-Analyse. Die 3D-Druckoptimierung besteht aus einer Runde.
 
-Jede Runde dauert **6 Minuten**. Pro Gruppe sind **acht Versuche je Runde** möglich. Nach Abschluss der zweiten Farbmischungsrunde können die optimalen RGB-Werte der Zielfarbe durch den Administrator angezeigt werden.
+Jede Runde dauert **8 Minuten**. Pro Gruppe sind **acht Versuche je Runde** möglich. Nach Abschluss der zweiten Farbmischungsrunde können die optimalen RGB-Werte der Zielfarbe durch den Administrator angezeigt werden.
 
 ## Funktionen
 

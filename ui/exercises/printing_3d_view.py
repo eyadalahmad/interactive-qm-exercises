@@ -182,7 +182,7 @@ class Printing3DView:
 
         with st.expander(
             f"Versuch {attempt['attempt_number']}",
-            expanded=True,
+            expanded=False,
         ):
             col1, col2 = st.columns(2)
 

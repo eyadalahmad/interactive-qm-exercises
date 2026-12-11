@@ -66,19 +66,19 @@ class ColorMixingView:
         with col1:
             st.metric(
                 "Rot",
-                f"{rgb[0] / 255 * 100:.1f}%"
+                f"{rgb[0] / 255 * 100:.0f}%"
             )
 
         with col2:
             st.metric(
                 "Grün",
-                f"{rgb[1] / 255 * 100:.1f}%"
+                f"{rgb[1] / 255 * 100:.0f}%"
             )
 
         with col3:
             st.metric(
                 "Blau",
-                f"{rgb[2] / 255 * 100:.1f}%"
+                f"{rgb[2] / 255 * 100:.0f}%"
             )
 
     def show_attempt_result(self, attempt, rgb_help=False):
@@ -147,13 +147,13 @@ class ColorMixingView:
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                st.metric("🔴 Rot", f"{red:.1f}%")
+                st.metric("🔴 Rot", f"{red:.0f}%")
 
             with col2:
-                st.metric("🟢 Grün", f"{green:.1f}%")
+                st.metric("🟢 Grün", f"{green:.0f}%")
 
             with col3:
-                st.metric("🔵 Blau", f"{blue:.1f}%")
+                st.metric("🔵 Blau", f"{blue:.0f}%")
 
             st.divider()
 
@@ -163,7 +163,7 @@ class ColorMixingView:
 
             st.metric(
                 "Übereinstimmung mit der Zielfarbe",
-                f"{similarity:.1f}%"
+                f"{similarity:.0f}%"
             )
 
             st.progress(
@@ -172,9 +172,9 @@ class ColorMixingView:
 
     @staticmethod
     def reset_rgb_values(red_key, green_key, blue_key):
-        st.session_state[red_key] = 50.0
-        st.session_state[green_key] = 50.0
-        st.session_state[blue_key] = 50.0
+        st.session_state[red_key] = 50
+        st.session_state[green_key] = 50
+        st.session_state[blue_key] = 50
 
     def render(self, exercise):
         st.subheader("Farbmischung")
@@ -311,31 +311,31 @@ class ColorMixingView:
                 ):
                     red = st.slider(
                         "🔴 Rot (R) in %",
-                        min_value=0.0,
-                        max_value=100.0,
-                        value=50.0,
-                        step=0.1,
-                        format="%.1f",
+                        min_value=0,
+                        max_value=100,
+                        value=50,
+                        step=1,
+                        format="%d",
                         key=red_key
                     )
 
                     green = st.slider(
                         "🟢 Grün (G) in %",
-                        min_value=0.0,
-                        max_value=100.0,
-                        value=50.0,
-                        step=0.1,
-                        format="%.1f",
+                        min_value=0,
+                        max_value=100,
+                        value=50,
+                        step=1,
+                        format="%d",
                         key=green_key
                     )
 
                     blue = st.slider(
                         "🔵 Blau (B) in %",
-                        min_value=0.0,
-                        max_value=100.0,
-                        value=50.0,
-                        step=0.1,
-                        format="%.1f",
+                        min_value=0,
+                        max_value=100,
+                        value=50,
+                        step=1,
+                        format="%d",
                         key=blue_key
                     )
 
